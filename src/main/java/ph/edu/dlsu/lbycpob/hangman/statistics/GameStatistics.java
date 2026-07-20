@@ -1,35 +1,53 @@
 package ph.edu.dlsu.lbycpob.hangman.statistics;
 
-// [UNDERSTAND]: tracks games played, games won, and best result across a session
-// [DECISION]: fields private, only updatable via recordGame() - enforces correct win/best logic
-public final class GameStatistics {
+import java.util.Locale;
 
-    private int gamesPlayed;
-    private int gamesWon;
-    private int best;
+/**
+ * Holds the running statistics for one program session: games played,
+ * games won, and the best (highest) number of guesses remaining at the end
+ * of any single game.
+ */
+public record GameStatistics(int gamesPlayed, int gamesWon, int bestGuessesRemaining) {
 
-    // [UNDERSTAND]: increments gamesPlayed always; on a win, increments gamesWon and updates best
-    // [DECISION]: nested if, not if-else - "is it a win" and "is it a new best" aren't mutually exclusive
-    public void recordGame(int guessesRemaining) {
-        gamesPlayed++;
-
-        if (guessesRemaining > 0) {
-            gamesWon++;
-            if (guessesRemaining > best) {
-                best = guessesRemaining;
-            }
+    /** Runs automatically every time a GameStatistics is created - checks the numbers make sense. */
+    public GameStatistics {
+        if (gamesPlayed < 0) {
+            throw new IllegalArgumentException("gamesPlayed must be >= 0, got " + gamesPlayed);
+        }
+        if (gamesWon < 0 || gamesWon > gamesPlayed) {
+            throw new IllegalArgumentException(
+                    "gamesWon must be between 0 and gamesPlayed (" + gamesPlayed + "), got " + gamesWon);
+        }
+        if (bestGuessesRemaining < 0) {
+            throw new IllegalArgumentException(
+                    "bestGuessesRemaining must be >= 0, got " + bestGuessesRemaining);
         }
     }
 
-    public int getGamesPlayed() {
-        return gamesPlayed;
+    /** The statistics for a session in which no games have been played yet. */
+    public static GameStatistics empty() {
+        return new GameStatistics(0, 0, 0);
     }
 
-    public int getGamesWon() {
-        return gamesWon;
+    /**
+     * Returns a <em>new</em> {@code GameStatistics} reflecting one more
+     * completed game. This instance is left unchanged.
+     */
+    public GameStatistics withGame(boolean won, int guessesRemaining) {
+        if (guessesRemaining < 0) {
+            throw new IllegalArgumentException("guessesRemaining must be >= 0, got " + guessesRemaining);
+        }
+        int newBest = (gamesPlayed == 0) ? guessesRemaining : Math.max(bestGuessesRemaining, guessesRemaining);
+        return new GameStatistics(gamesPlayed + 1, gamesWon + (won ? 1 : 0), newBest);
     }
 
-    public int getBest() {
-        return best;
+    /** Percentage of played games that were won, as a value in [0.0, 100.0]. */
+    public double winPercentage() {
+        return (gamesPlayed == 0) ? 0.0 : (gamesWon * 100.0) / gamesPlayed;
+    }
+
+    /** One-decimal-place formatted win percentage, e.g. {@code "50.0%"}. */
+    public String formattedWinPercentage() {
+        return String.format(Locale.ROOT, "%.2f%%", winPercentage());
     }
 }
