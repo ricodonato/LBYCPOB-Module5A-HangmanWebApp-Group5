@@ -1,4 +1,4 @@
-package ph.edu.dlsu.lbycpob.hangmanspringboot.statistics;
+package ph.edu.dlsu.lbycpob.hangman.statistics;
 
 // [UNDERSTAND]: tracks games played, games won, and best result across a session
 // [DECISION]: fields private, only updatable via recordGame() - enforces correct win/best logic
