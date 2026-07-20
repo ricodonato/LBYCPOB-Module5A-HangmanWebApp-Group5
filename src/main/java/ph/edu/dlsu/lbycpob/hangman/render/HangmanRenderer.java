@@ -1,14 +1,17 @@
 package ph.edu.dlsu.lbycpob.hangman.render;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
- * Draws the hangman picture.
- *
- * UNDERSTAND: This interface separates drawing from game rules.
- * DECISION: The renderer can be changed later without rewriting Hangman.
+ * Produces the hangman drawing for a given number of guesses remaining.
  */
 public interface HangmanRenderer {
 
-    void render(int guessesRemaining) throws IOException;
+    /**
+     * Returns the lines of hangman art for {@code guessesRemaining} (0–8).
+     *
+     * @throws IOException if the art resource cannot be located or read
+     */
+    List<String> render(int guessesRemaining) throws IOException;
 }
